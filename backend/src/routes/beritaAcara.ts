@@ -13,6 +13,7 @@ import {
 } from "../db/schema.js";
 import { authMiddleware, requirePermission } from "../middleware/auth.js";
 import { terbilang } from "../lib/terbilang.js";
+import { KeuError, bukukanBeritaAcara, getPengaturan, type Q } from "../lib/keuangan.js";
 
 const router = new Hono();
 
@@ -370,7 +371,21 @@ router.post("/keuangan/:id/approve", canApprove, async (c) => {
     .returning();
 
   if (!item) return c.json({ error: "Berita acara tidak ditemukan atau tidak sedang menunggu approval" }, 400);
-  return c.json(item);
+
+  // Pembukuan otomatis ke modul Keuangan. Kegagalan tidak membatalkan approve:
+  // berita acara akan muncul di daftar "Belum Dibukukan" untuk dibukukan manual.
+  let pembukuan: { ok: boolean; pesan: string } | null = null;
+  const pengaturan = await getPengaturan(db as unknown as Q);
+  if (pengaturan.ba_auto_posting === "true") {
+    try {
+      const nomor = await db.transaction((tx) => bukukanBeritaAcara(tx as unknown as Q, id, user.id));
+      pembukuan = { ok: true, pesan: `Dibukukan ke Keuangan: ${nomor.join(", ")}` };
+    } catch (err) {
+      if (!(err instanceof KeuError)) console.error(err);
+      pembukuan = { ok: false, pesan: err instanceof KeuError ? err.message : "Pembukuan otomatis gagal" };
+    }
+  }
+  return c.json({ ...item, pembukuan });
 });
 
 router.post(

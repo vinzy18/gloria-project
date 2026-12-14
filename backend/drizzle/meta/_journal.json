@@ -8,6 +8,27 @@
       "when": 1791191289897,
       "tag": "0000_baseline",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796283401658,
+      "tag": "0001_berita_acara_ibadah",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796284694315,
+      "tag": "0002_keuangan",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796351896023,
+      "tag": "0003_rab_2027",
+      "breakpoints": true
     }
   ]
 }

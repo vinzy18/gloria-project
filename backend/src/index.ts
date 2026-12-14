@@ -7,6 +7,8 @@ import wartaRoutes from "./routes/warta.js";
 import eventsRoutes from "./routes/events.js";
 import organizationRoutes from "./routes/organization.js";
 import beritaAcaraRoutes from "./routes/beritaAcara.js";
+import ibadahRoutes from "./routes/ibadah.js";
+import keuanganRoutes from "./routes/keuangan.js";
 import rbacRoutes from "./routes/rbac.js";
 
 const app = new Hono();
@@ -29,6 +31,8 @@ app.route("/api/warta", wartaRoutes);
 app.route("/api/events", eventsRoutes);
 app.route("/api/organization", organizationRoutes);
 app.route("/api/berita-acara", beritaAcaraRoutes);
+app.route("/api/ibadah", ibadahRoutes);
+app.route("/api/keuangan", keuanganRoutes);
 app.route("/api/rbac", rbacRoutes);
 
 app.get("/", (c) => c.json({ message: "Gereja Gloria API v1.0" }));

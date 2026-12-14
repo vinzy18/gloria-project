@@ -351,9 +351,15 @@ function FormBody({
 
   const approveMutation = useMutation({
     mutationFn: () => beritaAcaraApi.approve(record!.id),
-    onSuccess: () => {
+    onSuccess: ({ data }) => {
       qc.invalidateQueries({ queryKey: ["berita-acara-keuangan"] });
+      qc.invalidateQueries({ queryKey: ["keuangan"] });
       toast.success("Berita acara di-approve dan sudah Posted");
+      // Pembukuan otomatis ke modul Keuangan (null = fitur auto-posting dimatikan)
+      if (data?.pembukuan) {
+        if (data.pembukuan.ok) toast.success(data.pembukuan.pesan, { duration: 5000 });
+        else toast.error(`Belum dibukukan ke Keuangan: ${data.pembukuan.pesan}`, { duration: 8000 });
+      }
     },
     onError: (err) => toast.error(errMsg(err)),
   });

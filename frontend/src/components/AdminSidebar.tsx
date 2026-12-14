@@ -13,6 +13,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
+  Wallet,
 } from "lucide-react";
 import { clearAuth } from "../lib/auth";
 import { useCurrentUser } from "../lib/useCurrentUser";
@@ -74,9 +75,26 @@ const navItems: NavItem[] = [
     label: "Berita Acara Ibadah",
     icon: <ClipboardList className="w-4 h-4" />,
     exact: false,
-    permission: ["berita_acara.view"],
+    permission: ["berita_acara.view", "ibadah.view"],
     children: [
-      { to: "/admin/berita-acara/keuangan", label: "Keuangan", exact: false },
+      { to: "/admin/berita-acara/ibadah", label: "Ibadah", exact: false, permission: ["ibadah.view"] },
+      { to: "/admin/berita-acara/keuangan", label: "Keuangan", exact: false, permission: ["berita_acara.view"] },
+    ],
+  },
+  {
+    to: "/admin/keuangan",
+    label: "Keuangan",
+    icon: <Wallet className="w-4 h-4" />,
+    exact: false,
+    permission: ["keuangan.view"],
+    children: [
+      { to: "/admin/keuangan", label: "Dashboard", exact: true },
+      { to: "/admin/keuangan/transaksi", label: "Transaksi", exact: false },
+      { to: "/admin/keuangan/buku-kas", label: "Buku Kas", exact: false },
+      { to: "/admin/keuangan/laporan", label: "Laporan", exact: false },
+      { to: "/admin/keuangan/anggaran", label: "Anggaran", exact: false },
+      { to: "/admin/keuangan/tutup-buku", label: "Tutup Buku", exact: false },
+      { to: "/admin/keuangan/master", label: "Master & Pengaturan", exact: false },
     ],
   },
   {
@@ -171,7 +189,7 @@ export default function AdminSidebar() {
   return (
     <>
       {/* Mobile top bar */}
-      <header className="lg:hidden flex items-center gap-3 h-14 px-4 bg-primary-800 text-white flex-shrink-0">
+      <header className="lg:hidden print:hidden flex items-center gap-3 h-14 px-4 bg-primary-800 text-white flex-shrink-0">
         <button
           onClick={() => setMobileOpen(true)}
           className="p-2 -ml-2 rounded-lg hover:bg-primary-700 transition-colors"
@@ -186,13 +204,13 @@ export default function AdminSidebar() {
       {/* Mobile backdrop */}
       <div
         onClick={() => setMobileOpen(false)}
-        className={`lg:hidden fixed inset-0 bg-black/50 z-40 transition-opacity duration-200 ${
+        className={`lg:hidden print:hidden fixed inset-0 bg-black/50 z-40 transition-opacity duration-200 ${
           mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       />
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-primary-800 text-white flex flex-col flex-shrink-0 transition-[transform,width] duration-200 ease-in-out lg:static lg:translate-x-0 ${
+        className={`print:hidden fixed inset-y-0 left-0 z-50 w-64 bg-primary-800 text-white flex flex-col flex-shrink-0 transition-[transform,width] duration-200 ease-in-out lg:static lg:translate-x-0 ${
           collapsed ? "lg:w-16" : "lg:w-64"
         } ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >

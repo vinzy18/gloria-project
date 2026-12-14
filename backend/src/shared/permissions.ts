@@ -44,6 +44,25 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
+    module: "ibadah",
+    label: "Berita Acara Ibadah",
+    permissions: [
+      { key: "ibadah.view", label: "Lihat berita acara ibadah" },
+      { key: "ibadah.manage", label: "Buat, ubah & hapus berita acara ibadah" },
+    ],
+  },
+  {
+    module: "keuangan",
+    label: "Keuangan (Cash Flow & Pembukuan)",
+    permissions: [
+      { key: "keuangan.view", label: "Lihat transaksi, buku kas & laporan keuangan" },
+      { key: "keuangan.manage", label: "Input, ubah & ajukan transaksi" },
+      { key: "keuangan.approve", label: "Posting, tolak & batalkan transaksi" },
+      { key: "keuangan.master", label: "Kelola akun kas, kategori, anggaran & pengaturan" },
+      { key: "keuangan.tutup_buku", label: "Tutup / buka buku per periode" },
+    ],
+  },
+  {
     module: "access",
     label: "Pengaturan Akses",
     permissions: [

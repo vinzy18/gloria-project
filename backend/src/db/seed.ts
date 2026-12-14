@@ -1,7 +1,7 @@
 import { db } from "./index.js";
-import { users, roles, userRoles, warta, events, bpmj, jemaat, pelsus, masterPelayanan, bpmjPosition, pelsusPosition, masterPemasukanLain, masterPengeluaran } from "./schema.js";
+import { users, roles, userRoles, warta, events, bpmj, jemaat, pelsus, masterPelayanan, bpmjPosition, pelsusPosition, masterPemasukanLain, masterPengeluaran, keuKategori } from "./schema.js";
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 console.log("Seeding database...");
 
@@ -188,6 +188,49 @@ await db.insert(masterPengeluaran).values([
   { name: "Keamanan", isRequired: true, isMultiple: false, displayOrder: 6 },
   { name: "Pembantu Admin", isRequired: true, isMultiple: false, displayOrder: 7 },
 ]).onConflictDoNothing();
+
+// Mapping master berita acara -> kategori keuangan (bagan akun di-seed oleh migration keuangan).
+// Sama dengan UPDATE di drizzle/0003_rab_2027.sql, diulang di sini karena di DB baru master
+// berita acara baru terisi setelah migration. Kode = Mata Anggaran RAB (unik per jenis).
+const MAP_PEMASUKAN_LAIN: Record<string, string> = {
+  "Sampul Perpuluhan": "1.3.51.00",
+  "Sampul HUT Pribadi/Pernikahan": "1.3.66.01",
+  "Sampul Perjamuan Kudus": "1.3.66.05",
+  "Sampul Natal": "1.3.66.11",
+  "Sampul Akhir Tahun": "1.3.66.13",
+  "Sampul Tahun Baru": "1.3.66.07",
+  "Sampul Paskah": "1.3.66.08",
+  "Sampul Syukur": "1.3.66.12",
+  "Sampul Lainnya": "1.3.66.13",
+  "Persembahan Ibadah Kolom": "1.3.53.01.1",
+};
+// [kategori umum / Ibadah Minggu Pagi, kategori khusus Ibadah Minggu Sore]
+const MAP_PENGELUARAN: Record<string, [string, string | null]> = {
+  Khadim: ["1.3.05.01", "1.3.05.02"],
+  Pemusik: ["1.3.06.01a", null],
+  Kantoria: ["1.3.06.01d", null],
+  Multimedia: ["1.3.06.01f", null],
+  Kostor: ["1.3.02.05a", null],
+  Keamanan: ["4.2.1.4", null],
+  "Pembantu Admin": ["1.3.06.05", null],
+};
+const kategoriRows = await db.select({ id: keuKategori.id, kode: keuKategori.kode, jenis: keuKategori.jenis }).from(keuKategori);
+const kategoriId = (jenis: string, kode: string | null) =>
+  kode ? kategoriRows.find((k) => k.jenis === jenis && k.kode === kode)?.id ?? null : null;
+for (const [name, kode] of Object.entries(MAP_PEMASUKAN_LAIN)) {
+  const id = kategoriId("pemasukan", kode);
+  if (id) {
+    await db.update(masterPemasukanLain).set({ keuKategoriId: id })
+      .where(and(eq(masterPemasukanLain.name, name), isNull(masterPemasukanLain.keuKategoriId)));
+  }
+}
+for (const [name, [kode, kodeSore]] of Object.entries(MAP_PENGELUARAN)) {
+  const id = kategoriId("pengeluaran", kode);
+  if (id) {
+    await db.update(masterPengeluaran).set({ keuKategoriId: id, keuKategoriSoreId: kategoriId("pengeluaran", kodeSore) })
+      .where(and(eq(masterPengeluaran.name, name), isNull(masterPengeluaran.keuKategoriId)));
+  }
+}
 
 console.log("Seeding completed!");
 console.log("Admin credentials: username=admin, password=admin123");
