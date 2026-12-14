@@ -18,6 +18,17 @@ import AdminOrganizationBPMJ from "./pages/admin/OrganizationBPMJ";
 import AdminOrganizationPelsus from "./pages/admin/OrganizationPelsus";
 import AdminBeritaAcaraKeuangan from "./pages/admin/BeritaAcaraKeuangan";
 import AdminBeritaAcaraKeuanganForm from "./pages/admin/BeritaAcaraKeuanganForm";
+import AdminBeritaAcaraIbadah from "./pages/admin/BeritaAcaraIbadah";
+import AdminBeritaAcaraIbadahForm from "./pages/admin/BeritaAcaraIbadahForm";
+import KeuanganDashboard from "./pages/admin/keuangan/Dashboard";
+import KeuanganTransaksi from "./pages/admin/keuangan/Transaksi";
+import KeuanganTransaksiForm from "./pages/admin/keuangan/TransaksiForm";
+import KeuanganImportTransaksi from "./pages/admin/keuangan/ImportTransaksi";
+import KeuanganBukuKas from "./pages/admin/keuangan/BukuKas";
+import KeuanganLaporan from "./pages/admin/keuangan/Laporan";
+import KeuanganAnggaran from "./pages/admin/keuangan/Anggaran";
+import KeuanganMaster from "./pages/admin/keuangan/Master";
+import KeuanganTutupBuku from "./pages/admin/keuangan/TutupBuku";
 import AdminUsers from "./pages/admin/Users";
 import AdminRoles from "./pages/admin/Roles";
 
@@ -153,6 +164,48 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/admin/berita-acara/ibadah"
+        element={
+          <ProtectedRoute permission={["ibadah.view"]}>
+            <PageTransition><AdminBeritaAcaraIbadah /></PageTransition>
+          </ProtectedRoute>
+        }
+      />
+      {/* ":id" juga menangani "new" */}
+      <Route
+        path="/admin/berita-acara/ibadah/:id"
+        element={
+          <ProtectedRoute permission={["ibadah.view"]}>
+            <PageTransition><AdminBeritaAcaraIbadahForm /></PageTransition>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Keuangan (cash flow & pembukuan). Transaksi ":id" juga menangani "new" */}
+      {(
+        [
+          ["/admin/keuangan", <KeuanganDashboard />],
+          ["/admin/keuangan/transaksi", <KeuanganTransaksi />],
+          ["/admin/keuangan/transaksi/import", <KeuanganImportTransaksi />],
+          ["/admin/keuangan/transaksi/:id", <KeuanganTransaksiForm />],
+          ["/admin/keuangan/buku-kas", <KeuanganBukuKas />],
+          ["/admin/keuangan/laporan", <KeuanganLaporan />],
+          ["/admin/keuangan/anggaran", <KeuanganAnggaran />],
+          ["/admin/keuangan/master", <KeuanganMaster />],
+          ["/admin/keuangan/tutup-buku", <KeuanganTutupBuku />],
+        ] as const
+      ).map(([path, page]) => (
+        <Route
+          key={path}
+          path={path}
+          element={
+            <ProtectedRoute permission={["keuangan.view"]}>
+              <PageTransition>{page}</PageTransition>
+            </ProtectedRoute>
+          }
+        />
+      ))}
 
       <Route
         path="/admin/users"
